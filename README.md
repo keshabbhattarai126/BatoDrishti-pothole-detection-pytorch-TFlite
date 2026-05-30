@@ -103,10 +103,3 @@ We, the contributors to the **Batodrishti** project, are committed to maintainin
 - **Privacy and Data Protection:** Any use of data complies with privacy standards and legal requirements.
 - **Responsible Innovation:** We will not develop or support uses of this technology that are harmful, unethical, or unlawful.
 
-## License
-
-This project is released under the [MIT License](LICENSE) unless otherwise specified in individual files.
-
-## Contact
-
-If you have any questions or suggestions, please contact the project maintainers via GitHub issues or pull requests on [Batodrishti Repository](https://github.com/softwarica-college-class/softwarica-hackathon-2026-batodrishti).
