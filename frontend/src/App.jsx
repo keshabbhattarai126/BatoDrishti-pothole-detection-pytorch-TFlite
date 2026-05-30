@@ -19,7 +19,7 @@ export default function App() {
   const [selectedHazard, setSelectedHazard] = useState(null); // Tracks clicked marker for LangChain reports
 
   useEffect(() => {
-    const hazardsRef = ref(database, 'road_hazards');
+    const hazardsRef = ref(database, 'pothole_detections');
     
     // Open a real-time reactive pipeline listener
     return onValue(hazardsRef, (snapshot) => {

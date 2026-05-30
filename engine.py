@@ -11,7 +11,7 @@ firebase_admin.initialize_app(cred, {
     'databaseURL': 'https://batodristi-default-rtdb.firebaseio.com/'
 })
 # Target database reference node
-hazards_ref = db.reference('road_hazards')
+hazards_ref = db.reference('pothole_detections')
 
 # 2. Load Your Newly Trained Custom Weights
 model = YOLO("best.pt") 

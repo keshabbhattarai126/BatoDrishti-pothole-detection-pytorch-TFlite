@@ -57,7 +57,7 @@ def process_single_node(event):
     if event.data is None:
         return
         
-    ref = db.reference('road_hazards')
+    ref = db.reference('pothole_detections')
     
     # If a whole collection drops or a single path updates, read the data pool
     snapshots = ref.get()
@@ -95,4 +95,4 @@ if __name__ == "__main__":
     print("Keep this terminal window running in the background. It will process items live!")
     
     # Hook up the live streaming database listener loop
-    db.reference('road_hazards').listen(process_single_node)
+    db.reference('pothole_detections').listen(process_single_node)
