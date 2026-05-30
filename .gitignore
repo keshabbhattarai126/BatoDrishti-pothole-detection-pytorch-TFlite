@@ -1,1 +1,4 @@
 ./batodristi-firebase-adminsdk.json
+# Ignore prototype upload and output directories
+prototype/uploads/
+prototype/outputs/
