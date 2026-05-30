@@ -54,7 +54,7 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
         backCamera,
         ResolutionPreset.medium,
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.yuv420,
+        imageFormatGroup: ImageFormatGroup.nv21,
       );
       await controller.initialize();
       await _updateLocation();
@@ -117,9 +117,11 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
       }
     } catch (exception) {
       if (mounted) {
-        setState(
-          () => _error = exception.toString().replaceFirst('Exception: ', ''),
-        );
+        setState(() {
+          _detections = const [];
+          _modelWarning =
+              'AI inference warning: ${exception.toString().replaceFirst('Exception: ', '')}';
+        });
       }
     } finally {
       _processing = false;

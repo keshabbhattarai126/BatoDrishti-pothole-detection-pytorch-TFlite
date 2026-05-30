@@ -34,15 +34,16 @@ class PotholeModelService {
     final inputWidth = _inputShape.length > 2 ? _inputShape[2] : 640;
     final rgb = _cameraImageToImage(cameraImage);
     final resized = img.copyResize(rgb, width: inputWidth, height: inputHeight);
-    final input = Float32List(inputWidth * inputHeight * 3);
+    final inputLength = inputWidth * inputHeight * 3;
+    final inputFlat = List<double>.filled(inputLength, 0);
 
     var offset = 0;
     for (var y = 0; y < inputHeight; y++) {
       for (var x = 0; x < inputWidth; x++) {
         final pixel = resized.getPixel(x, y);
-        input[offset++] = pixel.r / 255.0;
-        input[offset++] = pixel.g / 255.0;
-        input[offset++] = pixel.b / 255.0;
+        inputFlat[offset++] = pixel.r / 255.0;
+        inputFlat[offset++] = pixel.g / 255.0;
+        inputFlat[offset++] = pixel.b / 255.0;
       }
     }
 
@@ -50,9 +51,29 @@ class PotholeModelService {
       1,
       (value, size) => value * size,
     );
-    final output = Float32List(outputLength);
+    final input = inputFlat.reshape(_inputShape);
+    final output = List<double>.filled(outputLength, 0).reshape(_outputShape);
     interpreter.run(input, output);
-    return _parseYoloOutput(output, _outputShape);
+    return _parseYoloOutput(_flattenOutput(output), _outputShape);
+  }
+
+  Float32List _flattenOutput(Object output) {
+    final values = <double>[];
+
+    void collect(Object value) {
+      if (value is num) {
+        values.add(value.toDouble());
+        return;
+      }
+      if (value is Iterable) {
+        for (final item in value) {
+          collect(item as Object);
+        }
+      }
+    }
+
+    collect(output);
+    return Float32List.fromList(values);
   }
 
   List<DetectionResult> _parseYoloOutput(Float32List output, List<int> shape) {
@@ -111,6 +132,11 @@ class PotholeModelService {
       );
     }
 
+    if (image.format.group == ImageFormatGroup.nv21 &&
+        image.planes.isNotEmpty) {
+      return _nv21ToImage(image);
+    }
+
     final out = img.Image(width: image.width, height: image.height);
     final yPlane = image.planes[0];
     final uPlane = image.planes[1];
@@ -126,6 +152,29 @@ class PotholeModelService {
         final uValue = uPlane.bytes[uvIndex];
         final vValue = vPlane.bytes[uvIndex];
 
+        final r = (yValue + 1.402 * (vValue - 128)).round().clamp(0, 255);
+        final g =
+            (yValue - 0.344136 * (uValue - 128) - 0.714136 * (vValue - 128))
+                .round()
+                .clamp(0, 255);
+        final b = (yValue + 1.772 * (uValue - 128)).round().clamp(0, 255);
+        out.setPixelRgb(x, y, r, g, b);
+      }
+    }
+    return out;
+  }
+
+  img.Image _nv21ToImage(CameraImage image) {
+    final out = img.Image(width: image.width, height: image.height);
+    final bytes = image.planes.first.bytes;
+    final frameSize = image.width * image.height;
+
+    for (var y = 0; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        final yValue = bytes[y * image.width + x];
+        final uvIndex = frameSize + (y >> 1) * image.width + (x & ~1);
+        final vValue = bytes[uvIndex];
+        final uValue = bytes[uvIndex + 1];
         final r = (yValue + 1.402 * (vValue - 128)).round().clamp(0, 255);
         final g =
             (yValue - 0.344136 * (uValue - 128) - 0.714136 * (vValue - 128))
