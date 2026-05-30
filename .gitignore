@@ -1,3 +1,4 @@
 # Ignore prototype upload and output directories
 prototype/uploads/
 prototype/outputs/
+.env

@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+}
+
+/* Fix for Leaflet maps missing height constraints */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+}
