@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Bato Drishti uses the camera to scan road surfaces for potholes during assigned field tasks.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Bato Drishti records GPS coordinates for detected potholes.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
