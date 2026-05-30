@@ -23,6 +23,11 @@ class CameraSessionScreen extends StatefulWidget {
 }
 
 class _CameraSessionScreenState extends State<CameraSessionScreen> {
+  static const _inferenceInterval = Duration(milliseconds: 1500);
+  static const _firebaseCooldown = Duration(seconds: 12);
+  static const _firebaseDistanceMeters = 8.0;
+  static const _minimumSavedConfidence = 0.65;
+
   final _model = PotholeModelService();
   final _location = LocationService();
   CameraController? _controller;
@@ -30,6 +35,8 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
   List<DetectionResult> _detections = const [];
   Timer? _locationTimer;
   DateTime _lastInference = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastFirebaseWrite = DateTime.fromMillisecondsSinceEpoch(0);
+  Position? _lastSavedPosition;
   bool _processing = false;
   bool _ready = false;
   bool _modelReady = false;
@@ -52,7 +59,7 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
       );
       final controller = CameraController(
         backCamera,
-        ResolutionPreset.medium,
+        ResolutionPreset.low,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.nv21,
       );
@@ -104,7 +111,7 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
     if (!_modelReady) return;
     if (_processing) return;
     final now = DateTime.now();
-    if (now.difference(_lastInference) < const Duration(seconds: 1)) return;
+    if (now.difference(_lastInference) < _inferenceInterval) return;
 
     _processing = true;
     _lastInference = now;
@@ -113,7 +120,7 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
       if (!mounted) return;
       setState(() => _detections = detections);
       if (detections.isNotEmpty && _position != null) {
-        await _saveDetections(detections, _position!);
+        await _saveStrongestDetection(detections, _position!);
       }
     } catch (exception) {
       if (mounted) {
@@ -128,27 +135,45 @@ class _CameraSessionScreenState extends State<CameraSessionScreen> {
     }
   }
 
-  Future<void> _saveDetections(
+  Future<void> _saveStrongestDetection(
     List<DetectionResult> detections,
     Position position,
   ) async {
+    final strongest = detections.first;
+    if (strongest.confidence < _minimumSavedConfidence) return;
+
+    final now = DateTime.now();
+    final distanceFromLast = _lastSavedPosition == null
+        ? double.infinity
+        : Geolocator.distanceBetween(
+            _lastSavedPosition!.latitude,
+            _lastSavedPosition!.longitude,
+            position.latitude,
+            position.longitude,
+          );
+
+    final canWriteByTime =
+        now.difference(_lastFirebaseWrite) >= _firebaseCooldown;
+    final canWriteByDistance = distanceFromLast >= _firebaseDistanceMeters;
+    if (!canWriteByTime && !canWriteByDistance) return;
+
     final firebase = context.read<FirebaseService>();
-    for (final detection in detections) {
-      final report = _dispatchReport(detection, position);
-      await firebase.saveDetection(
-        PotholeDetection(
-          id: detection.id,
-          taskId: widget.task.id,
-          confidence: detection.confidence,
-          dispatchReport: report,
-          severity: detection.severity,
-          latitude: position.latitude,
-          longitude: position.longitude,
-          reported: DateTime.now(),
-          resolved: false,
-        ),
-      );
-    }
+    final report = _dispatchReport(strongest, position);
+    await firebase.saveDetection(
+      PotholeDetection(
+        id: strongest.id,
+        taskId: widget.task.id,
+        confidence: strongest.confidence,
+        dispatchReport: report,
+        severity: strongest.severity,
+        latitude: position.latitude,
+        longitude: position.longitude,
+        reported: now,
+        resolved: false,
+      ),
+    );
+    _lastFirebaseWrite = now;
+    _lastSavedPosition = position;
   }
 
   String _dispatchReport(DetectionResult detection, Position position) {
