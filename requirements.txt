@@ -1,0 +1,5 @@
+firebase-admin
+python-dotenv
+langchain-core
+langchain-huggingface
+ultralytics
