@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bato Drishti Prototype</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <main class="page">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Department of Roads</p>
+          <h1>Bato Drishti</h1>
+        </div>
+        <div class="status" id="status">Ready</div>
+      </section>
+
+      <section class="upload-panel">
+        <label class="dropzone" for="videoInput">
+          <span class="drop-title">Upload road video</span>
+          <span class="drop-subtitle">MP4, MOV, AVI, or MKV</span>
+          <input id="videoInput" type="file" accept="video/*">
+        </label>
+        <button id="processButton" type="button" disabled>Run Detection</button>
+      </section>
+
+      <section class="video-grid">
+        <div class="video-block">
+          <div class="block-header">
+            <h2>Input Video</h2>
+          </div>
+          <video id="inputPreview" controls></video>
+        </div>
+
+        <div class="video-block">
+          <div class="block-header">
+            <h2>Detected Output</h2>
+            <a id="downloadLink" class="download disabled" href="#" download>Download</a>
+          </div>
+          <video id="outputPreview" controls></video>
+        </div>
+      </section>
+
+      <section class="summary">
+        <div class="count-box">
+          <span>Total Potholes</span>
+          <strong id="potholeCount">0</strong>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pothole ID</th>
+                <th>Frame</th>
+                <th>Confidence</th>
+                <th>Severity</th>
+              </tr>
+            </thead>
+            <tbody id="potholeRows">
+              <tr>
+                <td colspan="4">Upload a video and run detection.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
