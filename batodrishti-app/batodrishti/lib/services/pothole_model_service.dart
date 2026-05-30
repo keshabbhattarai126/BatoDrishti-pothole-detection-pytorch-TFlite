@@ -17,8 +17,12 @@ class PotholeModelService {
 
   Future<void> load() async {
     if (_interpreter != null) return;
+    final options = InterpreterOptions()
+      ..threads = 2
+      ..useNnApiForAndroid = true;
     _interpreter = await Interpreter.fromAsset(
       'assets/models/best_float32.tflite',
+      options: options,
     );
     _inputShape = _interpreter!.getInputTensor(0).shape;
     _outputShape = _interpreter!.getOutputTensor(0).shape;
@@ -119,7 +123,7 @@ class PotholeModelService {
     }
 
     results.sort((a, b) => b.confidence.compareTo(a.confidence));
-    return results.take(5).toList();
+    return results.take(3).toList();
   }
 
   img.Image _cameraImageToImage(CameraImage image) {
