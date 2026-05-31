@@ -52,8 +52,8 @@ The repository contains source code in various programming languages reflecting 
 Clone the repository:
 
 ```bash
-git clone https://github.com/softwarica-college-class/softwarica-hackathon-2026-batodrishti.git
-cd softwarica-hackathon-2026-batodrishti
+https://github.com/keshabbhattarai126/BatoDrishti-pothole-detection-pytorch-TFlite.git
+cd BatoDrishti-pothole-detection-pytorch-TFlite
 ```
 
 Install requirements for Jupyter environment:
