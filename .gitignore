@@ -3,3 +3,5 @@
 prototype/uploads/
 prototype/outputs/
 .envbatodristi-firebase-adminsdk.json
+batodristi-firebase-adminsdk.json
+serviceAccountKey.json
